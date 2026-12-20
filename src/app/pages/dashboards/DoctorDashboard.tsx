@@ -180,6 +180,13 @@ export function DoctorDashboard() {
     { label: 'Overdue vaccinations', value: overdueVaxCount, alert: false },
   ];
 
+  const today = new Date().toLocaleDateString(undefined, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
   const searchResults =
     searchQuery.length > 1
       ? patients.filter(p =>
@@ -191,18 +198,24 @@ export function DoctorDashboard() {
 
   return (
     <div className="space-y-5 max-w-7xl">
-      <dl className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {stats.map(stat => (
-          <div key={stat.label} className="rounded-lg bg-card border border-border px-4 py-3">
-            <dt className="text-[13px] text-muted-foreground">{stat.label}</dt>
-            <dd
-              className={`text-[24px] font-semibold leading-tight ${stat.alert ? 'text-destructive' : 'text-foreground'}`}
-            >
-              {stat.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <header className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className="text-[22px] font-semibold text-foreground">Outpatient register</h1>
+          <p className="text-[14px] text-muted-foreground">{today}</p>
+        </div>
+        <dl className="bg-card rounded-lg border border-border grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-rule">
+          {stats.map(stat => (
+            <div key={stat.label} className="px-4 py-3">
+              <dt className="text-[13px] text-muted-foreground">{stat.label}</dt>
+              <dd
+                className={`text-[24px] font-semibold leading-tight tabular-nums ${stat.alert ? 'text-destructive' : 'text-foreground'}`}
+              >
+                {stat.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </header>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
         <div className="xl:col-span-2 space-y-5">
@@ -278,44 +291,68 @@ export function DoctorDashboard() {
                 Full schedule <ArrowRight className="w-3.5 h-3.5" aria-hidden />
               </Link>
             </div>
-            <ol className="divide-y divide-border">
-              {appts.slice(0, 6).map((apt, i) => {
-                const patient = patients.find(p => p.id === apt.patientId);
-                const isNext = i === 0;
-                return (
-                  <li
-                    key={apt.id}
-                    className={`flex items-center gap-4 px-4 py-3 ${isNext ? 'bg-accent' : ''}`}
-                  >
-                    <span className="w-16 text-[13px] tabular-nums text-muted-foreground shrink-0">
-                      {apt.time}
-                    </span>
-                    <div className="flex-1 min-w-0">
-                      <Link
-                        to={`/patients/${apt.patientId}`}
-                        className="af-focus text-[14px] font-medium text-foreground hover:underline"
-                      >
-                        {patient ? `${patient.firstName} ${patient.lastName}` : apt.patientId}
-                      </Link>
-                      <p className="text-[13px] text-muted-foreground">{apt.type}</p>
-                    </div>
-                    {apt.estimatedWait > 0 && (
-                      <span className="text-[13px] text-muted-foreground shrink-0">
-                        About {apt.estimatedWait} min
-                      </span>
-                    )}
-                    {isNext && (
-                      <span className="text-[12px] font-medium text-primary shrink-0">Next</span>
-                    )}
-                  </li>
-                );
-              })}
-              {appts.length === 0 && (
-                <li className="px-4 py-4 text-[13px] text-muted-foreground">
-                  No appointments scheduled.
-                </li>
-              )}
-            </ol>
+            <div className="overflow-x-auto">
+              <table className="w-full text-[14px] border-collapse">
+                <caption className="sr-only">Patients waiting today, in order</caption>
+                <thead>
+                  <tr className="text-left text-[13px] text-muted-foreground border-b border-border">
+                    <th scope="col" className="font-normal px-4 py-2 w-12">
+                      No.
+                    </th>
+                    <th scope="col" className="font-normal px-2 py-2 w-24">
+                      Time
+                    </th>
+                    <th scope="col" className="font-normal px-2 py-2">
+                      Patient and reason
+                    </th>
+                    <th scope="col" className="font-normal px-4 py-2 text-right">
+                      Status
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {appts.slice(0, 6).map((apt, i) => {
+                    const patient = patients.find(p => p.id === apt.patientId);
+                    const isNext = i === 0;
+                    return (
+                      <tr key={apt.id} className="border-b border-rule last:border-b-0 align-top">
+                        <td className="px-4 py-3 tabular-nums text-muted-foreground">{i + 1}</td>
+                        <td className="px-2 py-3 tabular-nums text-muted-foreground whitespace-nowrap">
+                          {apt.time}
+                        </td>
+                        <td className="px-2 py-3">
+                          <Link
+                            to={`/patients/${apt.patientId}`}
+                            className="af-focus font-medium text-foreground hover:underline"
+                          >
+                            {patient ? `${patient.firstName} ${patient.lastName}` : apt.patientId}
+                          </Link>
+                          <p className="text-[13px] text-muted-foreground">{apt.type}</p>
+                        </td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                          {isNext ? (
+                            <span className="inline-block -rotate-3 rounded border-2 border-ink px-1.5 text-[12px] font-semibold text-ink">
+                              Next
+                            </span>
+                          ) : (
+                            <span className="text-[13px] text-muted-foreground">
+                              {apt.estimatedWait > 0 ? `About ${apt.estimatedWait} min` : 'Waiting'}
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {appts.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="px-4 py-4 text-[13px] text-muted-foreground">
+                        No one is waiting.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </section>
 
           <section className="bg-card rounded-lg border border-border">
@@ -325,26 +362,31 @@ export function DoctorDashboard() {
                 Open full timeline
               </Link>
             </div>
-            <ul className="divide-y divide-border">
+            <ul>
               {timeline.map(item => (
-                <li key={item.id} className="px-4 py-3">
-                  <div className="flex items-baseline justify-between gap-3">
+                <li
+                  key={item.id}
+                  className="flex items-center gap-3 px-4 py-3 border-b border-rule last:border-b-0"
+                >
+                  <div className="flex-1 min-w-0">
                     <p className="text-[14px] text-foreground">
-                      {item.diagnosis ?? item.chiefComplaint ?? '—'}
+                      {item.diagnosis ?? item.chiefComplaint ?? 'Not recorded'}
                     </p>
-                    <span className="text-[12px] text-muted-foreground capitalize shrink-0">
-                      {item.type}
-                    </span>
+                    <p className="text-[12px] text-muted-foreground mt-0.5">
+                      <Link to={`/patients/${item.patientId}`} className="af-focus hover:underline">
+                        {item.patientId}
+                      </Link>
+                      , {new Date(item.encounterDate).toISOString().slice(0, 10)},{' '}
+                      {item.type.replace(/[_-]/g, ' ')}
+                    </p>
                   </div>
-                  <p className="text-[12px] text-muted-foreground mt-0.5">
-                    {item.patientId}, {new Date(item.encounterDate).toISOString().slice(0, 10)}
-                  </p>
+                  <span className="shrink-0 -rotate-6 rounded-full border-2 border-ink px-2 text-[12px] font-semibold text-ink">
+                    Seen
+                  </span>
                 </li>
               ))}
               {timeline.length === 0 && (
-                <li className="px-4 py-4 text-[13px] text-muted-foreground">
-                  No recent encounters.
-                </li>
+                <li className="px-4 py-4 text-[13px] text-muted-foreground">No recent visits.</li>
               )}
             </ul>
           </section>
