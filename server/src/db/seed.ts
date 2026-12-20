@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { env } from '../lib/env.js';
 import { hashPin } from '../lib/pin.js';
 import { getDb, schema } from './index.js';
@@ -74,6 +74,82 @@ export async function syncDemoIdentityUsers(db: DemoDb, now: number) {
   }
 }
 
+const DAY_MS = 1000 * 60 * 60 * 24;
+
+// The last 30 days of doses for the demo prescription. Ids are dated, so
+// running this again only adds the days that are missing.
+async function seedRecentAdherence(db: DemoDb) {
+  const today = new Date();
+  for (let dayOffset = 0; dayOffset < 30; dayOffset++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - dayOffset);
+    const iso = d.toISOString().slice(0, 10);
+    let status: 'taken' | 'skipped' | 'missed' | 'unknown' = 'taken';
+    if (dayOffset >= 17 && dayOffset <= 19) status = 'missed';
+    if (dayOffset === 5) status = 'unknown';
+    await db
+      .insert(schema.adherenceEvents)
+      .values({
+        id: `ADH-${iso}-RX-001`,
+        prescriptionId: 'RX-001',
+        patientId: 'PAT-001',
+        doseDate: iso,
+        status,
+        recordedAt: d.getTime(),
+      })
+      .onConflictDoNothing()
+      .run();
+  }
+}
+
+// The demo is seeded once, so its dates drift into the past. Move every
+// seeded record forward by the time since seeding, which keeps each date
+// where it sits relative to today. Only the seed's own ids are touched.
+export async function refreshDemoDates(db: DemoDb, seededAt: number, now: number) {
+  const shift = now - seededAt;
+  if (shift < DAY_MS) return 0;
+  const moved = (col: Parameters<typeof sql>[1]) => sql`${col} + ${shift}`;
+  const shiftRows = async (
+    table: Parameters<DemoDb['update']>[0],
+    idCol: Parameters<typeof eq>[0],
+    ids: string[],
+    cols: Record<string, Parameters<typeof sql>[1]>
+  ) => {
+    const set = Object.fromEntries(Object.entries(cols).map(([k, c]) => [k, moved(c)]));
+    for (const id of ids) await db.update(table).set(set).where(eq(idCol, id)).run();
+  };
+  const t = schema;
+  await shiftRows(t.prescriptions, t.prescriptions.id, ['RX-001', 'RX-002'], {
+    createdAt: t.prescriptions.createdAt,
+  });
+  await shiftRows(t.appointments, t.appointments.id, ['APT-001', 'APT-002'], {
+    scheduledFor: t.appointments.scheduledFor,
+    createdAt: t.appointments.createdAt,
+  });
+  await shiftRows(t.encounters, t.encounters.id, ['ENC-001', 'ENC-002'], {
+    encounterDate: t.encounters.encounterDate,
+    createdAt: t.encounters.createdAt,
+  });
+  await shiftRows(t.labResults, t.labResults.id, ['LAB-001', 'LAB-002', 'LAB-003', 'LAB-004'], {
+    collectedAt: t.labResults.collectedAt,
+    createdAt: t.labResults.createdAt,
+  });
+  await shiftRows(t.vaccinations, t.vaccinations.id, ['VAC-001', 'VAC-002', 'VAC-003'], {
+    administeredAt: t.vaccinations.administeredAt,
+    nextDueAt: t.vaccinations.nextDueAt,
+    createdAt: t.vaccinations.createdAt,
+  });
+  await shiftRows(t.referrals, t.referrals.id, ['REF-001'], {
+    createdAt: t.referrals.createdAt,
+  });
+  await shiftRows(t.consentGrants, t.consentGrants.id, ['CNT-001'], {
+    grantedAt: t.consentGrants.grantedAt,
+  });
+  await db.update(t.patients).set({ createdAt: now }).where(eq(t.patients.id, 'PAT-001')).run();
+  await seedRecentAdherence(db);
+  return shift;
+}
+
 export async function seedDemoData() {
   const { db } = await getDb();
   const now = Date.now();
@@ -83,7 +159,10 @@ export async function seedDemoData() {
     .select()
     .from(schema.patients)
     .where(eq(schema.patients.id, 'PAT-001'));
-  if (patientRow) return;
+  if (patientRow) {
+    await refreshDemoDates(db, patientRow.createdAt, now);
+    return;
+  }
 
   await db
     .insert(schema.patients)
@@ -129,29 +208,9 @@ export async function seedDemoData() {
     ])
     .run();
 
-  const today = new Date();
-  for (let dayOffset = 0; dayOffset < 30; dayOffset++) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - dayOffset);
-    const iso = d.toISOString().slice(0, 10);
-    let status: 'taken' | 'skipped' | 'missed' | 'unknown' = 'taken';
-    if (dayOffset >= 17 && dayOffset <= 19) status = 'missed';
-    if (dayOffset === 5) status = 'unknown';
-    await db
-      .insert(schema.adherenceEvents)
-      .values({
-        id: `ADH-${iso}-RX-001`,
-        prescriptionId: 'RX-001',
-        patientId: 'PAT-001',
-        doseDate: iso,
-        status,
-        recordedAt: d.getTime(),
-      })
-      .onConflictDoNothing()
-      .run();
-  }
+  await seedRecentAdherence(db);
 
-  const day = 1000 * 60 * 60 * 24;
+  const day = DAY_MS;
   await db
     .insert(schema.appointments)
     .values([
