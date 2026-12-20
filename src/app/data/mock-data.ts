@@ -3,6 +3,19 @@
 // Mock Data Layer (simulates PostgreSQL + FHIR R4 store)
 // ============================================================
 
+// The sample data was written as of 16 April 2026. rel() moves each date by
+// the time since then, so the demo always reads as current.
+const WRITTEN_ON = Date.UTC(2026, 3, 16);
+const SHIFT_MS = (() => {
+  const now = new Date();
+  return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - WRITTEN_ON;
+})();
+
+export function rel(iso: string, shiftMs = SHIFT_MS) {
+  const moved = new Date(Date.parse(iso) + shiftMs).toISOString();
+  return iso.length === 10 ? moved.slice(0, 10) : moved;
+}
+
 export interface Patient {
   id: string;
   nationalId: string;
@@ -215,7 +228,7 @@ export const encounters: Encounter[] = [
   {
     id: 'ENC-001',
     patientId: 'PAT-001',
-    date: '2026-04-10',
+    date: rel('2026-04-10'),
     facilityName: 'Kenyatta National Hospital',
     doctorName: 'Dr. Wanjiku Njeri',
     type: 'consultation',
@@ -227,7 +240,7 @@ export const encounters: Encounter[] = [
   {
     id: 'ENC-002',
     patientId: 'PAT-001',
-    date: '2026-03-05',
+    date: rel('2026-03-05'),
     facilityName: 'Kenyatta National Hospital',
     doctorName: 'Dr. Wanjiku Njeri',
     type: 'follow-up',
@@ -238,7 +251,7 @@ export const encounters: Encounter[] = [
   {
     id: 'ENC-003',
     patientId: 'PAT-001',
-    date: '2026-01-18',
+    date: rel('2026-01-18'),
     facilityName: "Nairobi Women's Hospital",
     doctorName: 'Dr. Otieno Odhiambo',
     type: 'lab',
@@ -249,7 +262,7 @@ export const encounters: Encounter[] = [
   {
     id: 'ENC-004',
     patientId: 'PAT-002',
-    date: '2026-04-14',
+    date: rel('2026-04-14'),
     facilityName: 'Moi Teaching Hospital',
     doctorName: 'Dr. Kimani Mwangi',
     type: 'emergency',
@@ -261,7 +274,7 @@ export const encounters: Encounter[] = [
   {
     id: 'ENC-005',
     patientId: 'PAT-002',
-    date: '2026-02-20',
+    date: rel('2026-02-20'),
     facilityName: 'Moi Teaching Hospital',
     doctorName: 'Dr. Kimani Mwangi',
     type: 'consultation',
@@ -272,7 +285,7 @@ export const encounters: Encounter[] = [
   {
     id: 'ENC-006',
     patientId: 'PAT-003',
-    date: '2026-04-08',
+    date: rel('2026-04-08'),
     facilityName: 'Lagos University Teaching Hospital',
     doctorName: 'Dr. Adebayo Ogundimu',
     type: 'vaccination',
@@ -283,7 +296,7 @@ export const encounters: Encounter[] = [
   {
     id: 'ENC-007',
     patientId: 'PAT-004',
-    date: '2026-03-28',
+    date: rel('2026-03-28'),
     facilityName: 'Hôpital Principal de Dakar',
     doctorName: 'Dr. Aminata Sow',
     type: 'consultation',
@@ -294,7 +307,7 @@ export const encounters: Encounter[] = [
   {
     id: 'ENC-008',
     patientId: 'PAT-005',
-    date: '2026-04-15',
+    date: rel('2026-04-15'),
     facilityName: 'Muhimbili National Hospital',
     doctorName: 'Dr. Baraka Lema',
     type: 'consultation',
@@ -309,7 +322,7 @@ export const prescriptions: Prescription[] = [
     id: 'RX-001',
     patientId: 'PAT-001',
     encounterId: 'ENC-001',
-    date: '2026-04-10',
+    date: rel('2026-04-10'),
     doctorName: 'Dr. Wanjiku Njeri',
     medications: [
       { name: 'Metformin', dosage: '500mg', frequency: 'Twice daily', duration: '3 months' },
@@ -327,7 +340,7 @@ export const prescriptions: Prescription[] = [
     id: 'RX-002',
     patientId: 'PAT-002',
     encounterId: 'ENC-004',
-    date: '2026-04-14',
+    date: rel('2026-04-14'),
     doctorName: 'Dr. Kimani Mwangi',
     medications: [
       {
@@ -344,7 +357,7 @@ export const prescriptions: Prescription[] = [
     id: 'RX-003',
     patientId: 'PAT-004',
     encounterId: 'ENC-007',
-    date: '2026-03-28',
+    date: rel('2026-03-28'),
     doctorName: 'Dr. Aminata Sow',
     medications: [
       {
@@ -368,7 +381,7 @@ export const prescriptions: Prescription[] = [
     id: 'RX-004',
     patientId: 'PAT-005',
     encounterId: 'ENC-008',
-    date: '2026-04-15',
+    date: rel('2026-04-15'),
     doctorName: 'Dr. Baraka Lema',
     medications: [
       {
@@ -387,7 +400,7 @@ export const labResults: LabResult[] = [
   {
     id: 'LAB-001',
     patientId: 'PAT-001',
-    date: '2026-04-10',
+    date: rel('2026-04-10'),
     testName: 'Fasting Blood Glucose',
     result: '11.2 mmol/L',
     referenceRange: '3.9–5.5 mmol/L',
@@ -397,7 +410,7 @@ export const labResults: LabResult[] = [
   {
     id: 'LAB-002',
     patientId: 'PAT-001',
-    date: '2026-01-18',
+    date: rel('2026-01-18'),
     testName: 'HbA1c',
     result: '7.8%',
     referenceRange: '<5.7%',
@@ -407,7 +420,7 @@ export const labResults: LabResult[] = [
   {
     id: 'LAB-003',
     patientId: 'PAT-001',
-    date: '2026-01-18',
+    date: rel('2026-01-18'),
     testName: 'Complete Blood Count',
     result: 'WBC 6.8, Hb 13.2, Plt 245',
     referenceRange: 'Normal ranges',
@@ -417,7 +430,7 @@ export const labResults: LabResult[] = [
   {
     id: 'LAB-004',
     patientId: 'PAT-002',
-    date: '2026-04-14',
+    date: rel('2026-04-14'),
     testName: 'Malaria RDT (P. falciparum)',
     result: 'Positive',
     referenceRange: 'Negative',
@@ -427,7 +440,7 @@ export const labResults: LabResult[] = [
   {
     id: 'LAB-005',
     patientId: 'PAT-002',
-    date: '2026-02-20',
+    date: rel('2026-02-20'),
     testName: 'Serum Creatinine',
     result: '1.4 mg/dL',
     referenceRange: '0.7–1.2 mg/dL',
@@ -437,7 +450,7 @@ export const labResults: LabResult[] = [
   {
     id: 'LAB-006',
     patientId: 'PAT-002',
-    date: '2026-02-20',
+    date: rel('2026-02-20'),
     testName: 'eGFR',
     result: '72 mL/min',
     referenceRange: '>90 mL/min',
@@ -447,7 +460,7 @@ export const labResults: LabResult[] = [
   {
     id: 'LAB-007',
     patientId: 'PAT-005',
-    date: '2026-04-15',
+    date: rel('2026-04-15'),
     testName: 'Haemoglobin',
     result: '9.2 g/dL',
     referenceRange: '12.0–15.5 g/dL',
@@ -457,7 +470,7 @@ export const labResults: LabResult[] = [
   {
     id: 'LAB-008',
     patientId: 'PAT-005',
-    date: '2026-04-15',
+    date: rel('2026-04-15'),
     testName: 'Serum Ferritin',
     result: '8 ng/mL',
     referenceRange: '20–200 ng/mL',
@@ -470,17 +483,17 @@ export const vaccinations: Vaccination[] = [
   {
     id: 'VAX-001',
     patientId: 'PAT-001',
-    date: '2025-09-12',
+    date: rel('2025-03-12'),
     vaccine: 'Influenza',
     dose: 'Annual',
     batchNumber: 'FLU-2025-A',
     site: 'Left deltoid',
-    nextDue: '2026-09-12',
+    nextDue: rel('2026-03-12'),
   },
   {
     id: 'VAX-002',
     patientId: 'PAT-001',
-    date: '2024-03-10',
+    date: rel('2024-03-10'),
     vaccine: 'COVID-19 (Pfizer)',
     dose: '3rd dose',
     batchNumber: 'PFE-2024-K',
@@ -489,7 +502,7 @@ export const vaccinations: Vaccination[] = [
   {
     id: 'VAX-003',
     patientId: 'PAT-003',
-    date: '2026-04-08',
+    date: rel('2026-04-08'),
     vaccine: 'COVID-19 Bivalent Booster',
     dose: '4th dose',
     batchNumber: 'PFE-2026-B',
@@ -498,22 +511,22 @@ export const vaccinations: Vaccination[] = [
   {
     id: 'VAX-004',
     patientId: 'PAT-005',
-    date: '2025-06-20',
+    date: rel('2025-06-20'),
     vaccine: 'Tetanus Toxoid',
     dose: '2nd dose',
     batchNumber: 'TT-2025-C',
     site: 'Right deltoid',
-    nextDue: '2026-06-20',
+    nextDue: rel('2026-06-20'),
   },
   {
     id: 'VAX-005',
     patientId: 'PAT-005',
-    date: '2025-01-15',
+    date: rel('2025-01-15'),
     vaccine: 'HPV (Gardasil 9)',
     dose: '1st dose',
     batchNumber: 'HPV-2025-A',
     site: 'Left deltoid',
-    nextDue: '2025-07-15',
+    nextDue: rel('2025-07-15'),
   },
 ];
 
@@ -521,7 +534,7 @@ export const appointments: Appointment[] = [
   {
     id: 'APT-001',
     patientId: 'PAT-001',
-    date: '2026-04-18',
+    date: rel('2026-04-18'),
     time: '09:00',
     doctorName: 'Dr. Wanjiku Njeri',
     facilityName: 'Kenyatta National Hospital',
@@ -532,7 +545,7 @@ export const appointments: Appointment[] = [
   {
     id: 'APT-002',
     patientId: 'PAT-001',
-    date: '2026-05-10',
+    date: rel('2026-05-10'),
     time: '14:00',
     doctorName: 'Dr. Otieno Odhiambo',
     facilityName: "Nairobi Women's Hospital",
@@ -543,7 +556,7 @@ export const appointments: Appointment[] = [
   {
     id: 'APT-003',
     patientId: 'PAT-002',
-    date: '2026-04-21',
+    date: rel('2026-04-21'),
     time: '10:30',
     doctorName: 'Dr. Kimani Mwangi',
     facilityName: 'Moi Teaching Hospital',
@@ -554,7 +567,7 @@ export const appointments: Appointment[] = [
   {
     id: 'APT-004',
     patientId: 'PAT-004',
-    date: '2026-04-25',
+    date: rel('2026-04-25'),
     time: '11:00',
     doctorName: 'Dr. Aminata Sow',
     facilityName: 'Hôpital Principal de Dakar',
@@ -565,7 +578,7 @@ export const appointments: Appointment[] = [
   {
     id: 'APT-005',
     patientId: 'PAT-005',
-    date: '2026-04-22',
+    date: rel('2026-04-22'),
     time: '08:30',
     doctorName: 'Dr. Baraka Lema',
     facilityName: 'Muhimbili National Hospital',
@@ -576,7 +589,7 @@ export const appointments: Appointment[] = [
   {
     id: 'APT-006',
     patientId: 'PAT-001',
-    date: '2026-03-05',
+    date: rel('2026-03-05'),
     time: '09:00',
     doctorName: 'Dr. Wanjiku Njeri',
     facilityName: 'Kenyatta National Hospital',
@@ -586,7 +599,7 @@ export const appointments: Appointment[] = [
   {
     id: 'APT-007',
     patientId: 'PAT-003',
-    date: '2026-04-17',
+    date: rel('2026-04-17'),
     time: '15:00',
     doctorName: 'Dr. Adebayo Ogundimu',
     facilityName: 'Lagos University Teaching Hospital',
@@ -604,7 +617,7 @@ export const auditLog: AuditEntry[] = [
     role: 'Doctor',
     action: 'Viewed full record',
     section: 'All',
-    timestamp: '2026-04-10T09:15:00Z',
+    timestamp: rel('2026-04-10T09:15:00Z'),
     facility: 'Kenyatta National Hospital',
   },
   {
@@ -614,7 +627,7 @@ export const auditLog: AuditEntry[] = [
     role: 'Lab Technician',
     action: 'Uploaded lab results',
     section: 'Lab Results',
-    timestamp: '2026-04-10T11:30:00Z',
+    timestamp: rel('2026-04-10T11:30:00Z'),
     facility: 'KNH Lab',
   },
   {
@@ -624,7 +637,7 @@ export const auditLog: AuditEntry[] = [
     role: 'Doctor',
     action: 'Viewed lab results',
     section: 'Lab Results',
-    timestamp: '2026-01-18T14:20:00Z',
+    timestamp: rel('2026-01-18T14:20:00Z'),
     facility: "Nairobi Women's Hospital",
   },
   {
@@ -634,7 +647,7 @@ export const auditLog: AuditEntry[] = [
     role: 'Pharmacist',
     action: 'Viewed prescriptions',
     section: 'Prescriptions',
-    timestamp: '2026-04-10T10:00:00Z',
+    timestamp: rel('2026-04-10T10:00:00Z'),
     facility: 'KNH Pharmacy',
   },
   {
@@ -644,7 +657,7 @@ export const auditLog: AuditEntry[] = [
     role: 'Doctor',
     action: 'Viewed full record',
     section: 'All',
-    timestamp: '2026-04-14T08:00:00Z',
+    timestamp: rel('2026-04-14T08:00:00Z'),
     facility: 'Moi Teaching Hospital',
   },
 ];
@@ -657,7 +670,7 @@ export const consentRecords: ConsentRecord[] = [
     facilityName: 'Kenyatta National Hospital',
     sections: ['All'],
     granted: true,
-    grantedDate: '2025-01-10',
+    grantedDate: rel('2025-01-10'),
   },
   {
     id: 'CON-002',
@@ -666,7 +679,7 @@ export const consentRecords: ConsentRecord[] = [
     facilityName: "Nairobi Women's Hospital",
     sections: ['Lab Results', 'Prescriptions'],
     granted: true,
-    grantedDate: '2025-06-15',
+    grantedDate: rel('2025-06-15'),
   },
   {
     id: 'CON-003',
@@ -675,7 +688,7 @@ export const consentRecords: ConsentRecord[] = [
     facilityName: 'MedPlus Pharmacy',
     sections: ['Prescriptions'],
     granted: false,
-    grantedDate: '2026-02-01',
+    grantedDate: rel('2026-02-01'),
   },
 ];
 
@@ -765,7 +778,7 @@ export const referrals: Referral[] = [
     reason: 'CKD Stage 2 — nephrology evaluation',
     urgency: 'routine',
     status: 'pending',
-    date: '2026-02-20',
+    date: rel('2026-02-20'),
   },
   {
     id: 'REF-002',
@@ -777,7 +790,7 @@ export const referrals: Referral[] = [
     reason: 'CHF evaluation for possible intervention',
     urgency: 'urgent',
     status: 'accepted',
-    date: '2026-03-28',
+    date: rel('2026-03-28'),
   },
 ];
 
