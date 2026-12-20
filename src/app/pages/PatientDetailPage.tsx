@@ -10,12 +10,12 @@ import {
   ShieldCheck,
   Syringe,
 } from 'lucide-react';
-import { QRCodeSVG } from 'qrcode.react';
 import type { ComponentType } from 'react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { FacilityStamp } from '../components/FacilityStamp';
+import { BookletCover, VaccinationGrid, VisitEntry } from '../components/HealthBooklet';
 import { ResponsiveTable, type TableColumn } from '../components/ui/responsive-table';
+import { useApp } from '../context/AppContext';
 import {
   encounters as mockEncounters,
   labResults as mockLabs,
@@ -55,6 +55,7 @@ interface DisplayEncounter {
   date: string;
   facilityName: string;
   diagnosis: string;
+  complaint?: string;
   notes: string;
   doctorName: string;
   vitals?: Record<string, string>;
@@ -93,6 +94,7 @@ interface DisplayVax {
 
 export function PatientDetailPage() {
   const { id } = useParams();
+  const { role } = useApp();
   const [patient, setPatient] = useState<DisplayPatient | null>(null);
   const [encounters, setEncounters] = useState<DisplayEncounter[]>([]);
   const [prescriptions, setPrescriptions] = useState<DisplayRx[]>([]);
@@ -147,7 +149,8 @@ export function PatientDetailPage() {
               type: e.type,
               date: new Date(e.encounterDate).toISOString().slice(0, 10),
               facilityName: 'MedCore Clinic',
-              diagnosis: e.diagnosis ?? e.chiefComplaint ?? '—',
+              diagnosis: e.diagnosis ?? 'Not recorded',
+              complaint: e.chiefComplaint ?? undefined,
               notes: e.notes ?? '',
               doctorName: e.doctorId,
             }))
@@ -265,115 +268,88 @@ export function PatientDetailPage() {
 
   return (
     <div className="max-w-5xl space-y-6">
-      <Link
-        to="/patients"
-        className="flex items-center gap-1 text-primary text-[13px] hover:underline"
-      >
-        <ArrowLeft className="w-4 h-4" /> Back to patients
-      </Link>
+      {role !== 'patient' && (
+        <Link
+          to="/patients"
+          className="flex items-center gap-1 text-primary text-[13px] hover:underline"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back to patients
+        </Link>
+      )}
 
-      <div className="bg-card rounded-xl border border-border p-5 flex flex-col sm:flex-row gap-5">
-        <div className="flex items-center gap-4 flex-1">
-          <div className="w-14 h-14 bg-primary rounded-xl flex items-center justify-center text-white text-[20px] shrink-0">
-            {patient.firstName[0]}
-            {patient.lastName[0]}
-          </div>
-          <div>
-            <h1 className="text-[22px] font-semibold text-foreground">
-              {patient.firstName} {patient.lastName}
-            </h1>
-            <p className="text-[13px] text-muted-foreground">
-              {patient.id}, {patient.nationalId}
-              {patient.gender ? `, ${patient.gender === 'M' ? 'Male' : 'Female'}` : ''}, DOB:{' '}
-              {patient.dob}
-            </p>
-            <div className="flex flex-wrap gap-2 mt-2">
-              {patient.bloodType && (
-                <span className="text-[12px] bg-muted text-foreground border border-border px-2 py-0.5 rounded">
-                  {patient.bloodType}
-                </span>
-              )}
-              {patient.insuranceScheme && (
-                <span className="text-[12px] bg-muted text-foreground border border-border px-2 py-0.5 rounded">
-                  {patient.insuranceScheme}
-                </span>
-              )}
-              {patient.allergies.map(a => (
-                <span
-                  key={a}
-                  className="text-[12px] bg-red-100 text-red-700 px-2 py-0.5 rounded flex items-center gap-1"
-                >
-                  <AlertTriangle className="w-3 h-3" />
-                  {a}
-                </span>
-              ))}
-              {registry && (
-                <span
-                  className={`text-[12px] px-2 py-0.5 rounded flex items-center gap-1 ${registry.verified ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}
-                >
-                  <BadgeCheck className="w-3 h-3" />
-                  {registry.verified
-                    ? `Registry verified${registry.matchedName ? `, ${registry.matchedName}` : ''}`
-                    : `Registry: ${registry.status.replace('_', ' ')}`}
-                </span>
-              )}
-              {insurance && (
-                <span
-                  className={`text-[12px] px-2 py-0.5 rounded flex items-center gap-1 ${insurance.eligible ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}`}
-                >
-                  <ShieldCheck className="w-3 h-3" />
-                  {insurance.scheme}, {insurance.status}
-                  {insurance.validThrough ? `, valid thru ${insurance.validThrough}` : ''}
-                </span>
-              )}
-            </div>
-            <div className="flex flex-wrap gap-2 mt-3">
-              <button
-                onClick={handleVerifyRegistry}
-                disabled={verifyingRegistry}
-                className="text-[12px] px-2.5 py-1 rounded-lg border border-border hover:bg-muted disabled:opacity-60 flex items-center gap-1"
-              >
-                {verifyingRegistry ? (
-                  <Loader2 className="w-3 h-3 animate-spin" />
-                ) : (
-                  <BadgeCheck className="w-3 h-3" />
+      <BookletCover
+        patient={patient}
+        actions={
+          <div className="space-y-3">
+            {(registry || insurance) && (
+              <div className="flex flex-wrap gap-2">
+                {registry && (
+                  <span
+                    className={`text-[12px] px-2 py-0.5 rounded flex items-center gap-1 ${registry.verified ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}
+                  >
+                    <BadgeCheck className="w-3 h-3" />
+                    {registry.verified
+                      ? `Registry verified${registry.matchedName ? `, ${registry.matchedName}` : ''}`
+                      : `Registry: ${registry.status.replace('_', ' ')}`}
+                  </span>
                 )}
-                Verify with registry
-              </button>
-              <button
-                onClick={handleCheckInsurance}
-                disabled={verifyingInsurance}
-                className="text-[12px] px-2.5 py-1 rounded-lg border border-border hover:bg-muted disabled:opacity-60 flex items-center gap-1"
-              >
-                {verifyingInsurance ? (
-                  <Loader2 className="w-3 h-3 animate-spin" />
-                ) : (
-                  <ShieldCheck className="w-3 h-3" />
+                {insurance && (
+                  <span
+                    className={`text-[12px] px-2 py-0.5 rounded flex items-center gap-1 ${insurance.eligible ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}`}
+                  >
+                    <ShieldCheck className="w-3 h-3" />
+                    {insurance.scheme}, {insurance.status}
+                    {insurance.validThrough ? `, valid thru ${insurance.validThrough}` : ''}
+                  </span>
                 )}
-                Check insurance eligibility
-              </button>
+              </div>
+            )}
+            <div className="flex flex-wrap gap-2">
+              {role !== 'patient' && (
+                <>
+                  <button
+                    onClick={handleVerifyRegistry}
+                    disabled={verifyingRegistry}
+                    className="text-[12px] px-2.5 py-1 rounded-lg border border-border hover:bg-muted disabled:opacity-60 flex items-center gap-1"
+                  >
+                    {verifyingRegistry ? (
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                    ) : (
+                      <BadgeCheck className="w-3 h-3" />
+                    )}
+                    Verify with registry
+                  </button>
+                  <button
+                    onClick={handleCheckInsurance}
+                    disabled={verifyingInsurance}
+                    className="text-[12px] px-2.5 py-1 rounded-lg border border-border hover:bg-muted disabled:opacity-60 flex items-center gap-1"
+                  >
+                    {verifyingInsurance ? (
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                    ) : (
+                      <ShieldCheck className="w-3 h-3" />
+                    )}
+                    Check insurance eligibility
+                  </button>
+                </>
+              )}
+              <Link
+                to="/ai-assistant"
+                className="af-focus flex items-center gap-2 px-2.5 py-1 bg-card border border-border text-foreground rounded-lg hover:bg-muted text-[12px]"
+              >
+                <Bot className="w-3 h-3" aria-hidden /> AI summary
+              </Link>
             </div>
           </div>
-        </div>
-        <div className="flex items-center gap-4">
-          <div className="bg-card p-2 rounded-lg border border-border">
-            <QRCodeSVG value={patient.id} size={72} />
-          </div>
-          <Link
-            to="/ai-assistant"
-            className="af-focus flex items-center gap-2 px-3 py-2 bg-card border border-border text-foreground rounded-md hover:bg-muted text-[13px]"
-          >
-            <Bot className="w-4 h-4" aria-hidden /> AI summary
-          </Link>
-        </div>
-      </div>
+        }
+      />
 
       <div className="flex gap-1 bg-muted p-1 rounded-lg overflow-x-auto">
         {tabs.map(tb => (
           <button
             key={tb.key}
             onClick={() => setTab(tb.key)}
-            className={`af-tap af-focus inline-flex items-center gap-2 px-4 py-2 rounded-md text-[13px] transition-colors whitespace-nowrap ${tab === tb.key ? 'bg-card shadow-sm text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+            className={`af-tap af-focus shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-md text-[13px] transition-colors whitespace-nowrap ${tab === tb.key ? 'bg-card shadow-sm text-primary' : 'text-muted-foreground hover:text-foreground'}`}
           >
             <tb.icon className="w-4 h-4" /> {tb.label}{' '}
             <span className="text-[12px] bg-border px-1.5 py-0.5 rounded">{tb.count}</span>
@@ -382,45 +358,13 @@ export function PatientDetailPage() {
       </div>
 
       {tab === 'timeline' && (
-        <div className="relative pl-6">
-          <div className="absolute left-2.5 top-0 bottom-0 w-px bg-accent" />
-          <div className="space-y-4">
-            {encounters.map(enc => (
-              <div key={enc.id} className="relative">
-                <div className="absolute -left-[14px] top-4 w-3 h-3 rounded-full border-2 border-card bg-primary" />
-                <div className="bg-card rounded-xl border border-border p-4 ml-2 flex gap-4">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`text-[12px] px-2 py-0.5 rounded ${enc.type === 'emergency' ? 'bg-red-100 text-red-700' : enc.type === 'lab' ? 'bg-blue-100 text-blue-700' : enc.type === 'vaccination' ? 'bg-green-100 text-green-700' : 'bg-accent text-primary'}`}
-                        >
-                          {enc.type}
-                        </span>
-                        <span className="text-[13px] text-muted-foreground">{enc.date}</span>
-                      </div>
-                    </div>
-                    <h3 className="text-[15px]">{enc.diagnosis}</h3>
-                    <p className="text-[13px] text-muted-foreground mt-1">{enc.notes}</p>
-                    <p className="text-[12px] text-muted-foreground mt-2">{enc.doctorName}</p>
-                    {enc.vitals && (
-                      <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-border">
-                        {Object.entries(enc.vitals).map(([k, v]) => (
-                          <span key={k} className="text-[12px] bg-muted px-2 py-1 rounded">
-                            <strong className="uppercase">{k}:</strong> {v}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <FacilityStamp facility={enc.facilityName} date={enc.date} />
-                </div>
-              </div>
-            ))}
-            {encounters.length === 0 && (
-              <p className="text-[13px] text-muted-foreground">No encounters recorded.</p>
-            )}
-          </div>
+        <div className="space-y-4">
+          {encounters.map(enc => (
+            <VisitEntry key={enc.id} visit={enc} />
+          ))}
+          {encounters.length === 0 && (
+            <p className="text-[13px] text-muted-foreground">No visits recorded.</p>
+          )}
         </div>
       )}
 
@@ -508,40 +452,7 @@ export function PatientDetailPage() {
         />
       )}
 
-      {tab === 'vaccinations' && (
-        <div className="space-y-3">
-          {vaccinations.map(v => (
-            <div
-              key={v.id}
-              className="bg-card rounded-xl border border-border p-4 flex items-center gap-4"
-            >
-              <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
-                <Syringe className="w-5 h-5 text-green-700" />
-              </div>
-              <div className="flex-1">
-                <p className="text-[14px]">
-                  {v.vaccine} — {v.dose}
-                </p>
-                <p className="text-[12px] text-muted-foreground">
-                  {v.date}
-                  {v.site ? `, ${v.site}` : ''}
-                  {v.batchNumber ? `, Batch: ${v.batchNumber}` : ''}
-                </p>
-              </div>
-              {v.nextDue && (
-                <span
-                  className={`text-[12px] px-2 py-1 rounded ${new Date(v.nextDue) < new Date() ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'}`}
-                >
-                  {new Date(v.nextDue) < new Date() ? 'OVERDUE' : `Next: ${v.nextDue}`}
-                </span>
-              )}
-            </div>
-          ))}
-          {vaccinations.length === 0 && (
-            <p className="text-[13px] text-muted-foreground">No vaccinations recorded.</p>
-          )}
-        </div>
-      )}
+      {tab === 'vaccinations' && <VaccinationGrid vaccinations={vaccinations} />}
     </div>
   );
 }

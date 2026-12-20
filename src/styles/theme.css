@@ -193,3 +193,14 @@
     transform: none !important;
   }
 }
+
+/* Ruled booklet lines: one rule under each 1.75rem line box, so text must use leading-7. */
+.ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(1.75rem - 1px),
+    var(--rule) calc(1.75rem - 1px),
+    var(--rule) 1.75rem
+  );
+}
