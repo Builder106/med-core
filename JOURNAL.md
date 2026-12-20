@@ -7,6 +7,7 @@ The redesign follows the paper booklets patients already carry, Malawi's health 
 - First piece: `--ink`, `--rule` and `--chart-band` tokens, and a round `FacilityStamp` on each visit in the patient record.
 - Ruled lines were tried on the visit entries and removed. The entries mix font sizes, so the lines crossed through the text. Ruling waits for the booklet layout, which will set line height.
 - `vercel.json` now sends every non-API path to `index.html`. Before this, refreshing any page or opening a shared link returned a 404.
+- The patient record is now the booklet: a cover with the patient's details and health ID code (green for adults, Road to Health yellow under five), ruled visit entries with the clinic stamp, and a vaccination dose grid. Visit entries show only fields the data has (complaint, diagnosis, notes); encounters have no plan, treatment or follow-up fields yet, so none are shown. On phones the stamp sits under the entry.
 
 ## 2026-11-07: Strip the generated UI layer back to working parts #decision #frontend
 
