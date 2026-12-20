@@ -14,6 +14,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import type { ComponentType } from 'react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { FacilityStamp } from '../components/FacilityStamp';
 import { ResponsiveTable, type TableColumn } from '../components/ui/responsive-table';
 import {
   encounters as mockEncounters,
@@ -387,30 +388,32 @@ export function PatientDetailPage() {
             {encounters.map(enc => (
               <div key={enc.id} className="relative">
                 <div className="absolute -left-[14px] top-4 w-3 h-3 rounded-full border-2 border-card bg-primary" />
-                <div className="bg-card rounded-xl border border-border p-4 ml-2">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`text-[12px] px-2 py-0.5 rounded ${enc.type === 'emergency' ? 'bg-red-100 text-red-700' : enc.type === 'lab' ? 'bg-blue-100 text-blue-700' : enc.type === 'vaccination' ? 'bg-green-100 text-green-700' : 'bg-accent text-primary'}`}
-                      >
-                        {enc.type}
-                      </span>
-                      <span className="text-[13px] text-muted-foreground">{enc.date}</span>
-                    </div>
-                    <span className="text-[12px] text-muted-foreground">{enc.facilityName}</span>
-                  </div>
-                  <h3 className="text-[15px]">{enc.diagnosis}</h3>
-                  <p className="text-[13px] text-muted-foreground mt-1">{enc.notes}</p>
-                  <p className="text-[12px] text-muted-foreground mt-2">{enc.doctorName}</p>
-                  {enc.vitals && (
-                    <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-border">
-                      {Object.entries(enc.vitals).map(([k, v]) => (
-                        <span key={k} className="text-[12px] bg-muted px-2 py-1 rounded">
-                          <strong className="uppercase">{k}:</strong> {v}
+                <div className="bg-card rounded-xl border border-border p-4 ml-2 flex gap-4">
+                  <div className="ruled flex-1 min-w-0">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`text-[12px] px-2 py-0.5 rounded ${enc.type === 'emergency' ? 'bg-red-100 text-red-700' : enc.type === 'lab' ? 'bg-blue-100 text-blue-700' : enc.type === 'vaccination' ? 'bg-green-100 text-green-700' : 'bg-accent text-primary'}`}
+                        >
+                          {enc.type}
                         </span>
-                      ))}
+                        <span className="text-[13px] text-muted-foreground">{enc.date}</span>
+                      </div>
                     </div>
-                  )}
+                    <h3 className="text-[15px]">{enc.diagnosis}</h3>
+                    <p className="text-[13px] text-muted-foreground mt-1">{enc.notes}</p>
+                    <p className="text-[12px] text-muted-foreground mt-2">{enc.doctorName}</p>
+                    {enc.vitals && (
+                      <div className="flex flex-wrap gap-3 mt-3 pt-3 border-t border-border">
+                        {Object.entries(enc.vitals).map(([k, v]) => (
+                          <span key={k} className="text-[12px] bg-muted px-2 py-1 rounded">
+                            <strong className="uppercase">{k}:</strong> {v}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <FacilityStamp facility={enc.facilityName} date={enc.date} />
                 </div>
               </div>
             ))}

@@ -36,6 +36,9 @@
   --sidebar-accent: #2f6b4f;
   --sidebar-border: #34674f;
   --sidebar-ring: #dab776;
+  --ink: #283593;
+  --rule: #d6dde8;
+  --chart-band: #f2c230;
 }
 
 @theme inline {
@@ -76,6 +79,9 @@
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-ink: var(--ink);
+  --color-rule: var(--rule);
+  --color-chart-band: var(--chart-band);
 }
 
 @layer base {
@@ -171,6 +177,17 @@
     min-height: 0;
     min-width: 0;
   }
+}
+
+.ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(1.75rem - 1px),
+    var(--rule) calc(1.75rem - 1px),
+    var(--rule) 1.75rem
+  );
+  background-position: 0 0.5rem;
 }
 
 .on-dark {
