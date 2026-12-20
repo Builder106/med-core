@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import {
@@ -28,6 +29,7 @@ interface LowStockItem {
 }
 
 export function AdminDashboard() {
+  const { t } = useTranslation();
   const [facility, setFacility] = useState<Facility>(mockFacilities[0]);
   const [stats, setStats] = useState<DailyStats>(mockDailyStats);
   const [lowStock, setLowStock] = useState<LowStockItem[]>([]);
@@ -78,11 +80,19 @@ export function AdminDashboard() {
   }, []);
 
   const tiles = [
-    { label: 'Outpatients seen', value: stats.patientsToday, alert: false },
-    { label: 'Appointments', value: stats.appointmentsToday, alert: false },
-    { label: 'Emergencies', value: stats.emergencies, alert: stats.emergencies > 0 },
-    { label: 'Admissions', value: stats.admissions, alert: false },
-    { label: 'Discharges', value: stats.discharges, alert: false },
+    { label: t('admin.outpatients', 'Outpatients seen'), value: stats.patientsToday, alert: false },
+    {
+      label: t('admin.appointments', 'Appointments'),
+      value: stats.appointmentsToday,
+      alert: false,
+    },
+    {
+      label: t('admin.emergencies', 'Emergencies'),
+      value: stats.emergencies,
+      alert: stats.emergencies > 0,
+    },
+    { label: t('admin.admissions', 'Admissions'), value: stats.admissions, alert: false },
+    { label: t('admin.discharges', 'Discharges'), value: stats.discharges, alert: false },
   ];
   const maxDiagnosis = stats.topDiagnoses[0]?.count ?? 1;
   const hasWeeklyVisits = stats.weeklyTrend.some(day => day.patients > 0);
@@ -104,7 +114,7 @@ export function AdminDashboard() {
           <header className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 border-b border-border">
             <div>
               <h1 id="daily-summary" className="text-[20px] font-semibold text-foreground">
-                Daily facility summary
+                {t('admin.summary', 'Daily facility summary')}
               </h1>
               <p className="text-[14px] text-muted-foreground">
                 {facility.name}, {facility.location}, {facility.level}
@@ -119,17 +129,19 @@ export function AdminDashboard() {
             </Link>
           </header>
           <table className="w-full text-[14px] border-collapse">
-            <caption className="sr-only">Counts recorded at this facility today</caption>
+            <caption className="sr-only">
+              {t('admin.caption', 'Counts recorded at this facility today')}
+            </caption>
             <thead>
-              <tr className="text-left text-[13px] text-muted-foreground border-b border-border">
+              <tr className="text-start text-[13px] text-muted-foreground border-b border-border">
                 <th scope="col" className="font-normal px-5 py-2 w-12">
                   No.
                 </th>
                 <th scope="col" className="font-normal px-2 py-2">
-                  Item
+                  {t('admin.item', 'Item')}
                 </th>
-                <th scope="col" className="font-normal px-5 py-2 text-right">
-                  Today
+                <th scope="col" className="font-normal px-5 py-2 text-end">
+                  {t('admin.today', 'Today')}
                 </th>
               </tr>
             </thead>
@@ -137,11 +149,11 @@ export function AdminDashboard() {
               {tiles.map((tile, i) => (
                 <tr key={tile.label} className="border-b border-rule last:border-b-0">
                   <td className="px-5 py-2.5 tabular-nums text-muted-foreground">{i + 1}</td>
-                  <th scope="row" className="px-2 py-2.5 text-left font-normal text-foreground">
+                  <th scope="row" className="px-2 py-2.5 text-start font-normal text-foreground">
                     {tile.label}
                   </th>
                   <td
-                    className={`px-5 py-2.5 text-right tabular-nums text-[18px] font-semibold ${tile.alert ? 'text-destructive' : 'text-foreground'}`}
+                    className={`px-5 py-2.5 text-end tabular-nums text-[18px] font-semibold ${tile.alert ? 'text-destructive' : 'text-foreground'}`}
                   >
                     {tile.value}
                   </td>
@@ -151,12 +163,17 @@ export function AdminDashboard() {
           </table>
           {quietDay && (
             <p className="px-5 py-3 border-t border-border text-[13px] text-muted-foreground">
-              Nothing has been entered today yet. These lines fill in as staff record visits.
+              {t(
+                'admin.quiet',
+                'Nothing has been entered today yet. These lines fill in as staff record visits.'
+              )}
             </p>
           )}
         </section>
         <section className="bg-card rounded-lg border border-border p-5">
-          <h2 className="text-[15px] font-semibold text-foreground mb-4">Bed occupancy</h2>
+          <h2 className="text-[15px] font-semibold text-foreground mb-4">
+            {t('admin.beds', 'Bed occupancy')}
+          </h2>
           <div className="flex flex-col items-center">
             <div className="relative w-32 h-32">
               <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90" aria-hidden>
@@ -186,17 +203,19 @@ export function AdminDashboard() {
             <dl className="grid grid-cols-3 gap-4 mt-4 w-full text-center">
               <div>
                 <dd className="text-[16px] font-medium text-foreground">{facility.beds}</dd>
-                <dt className="text-[13px] text-muted-foreground">Beds</dt>
+                <dt className="text-[13px] text-muted-foreground">
+                  {t('admin.bedsTotal', 'Beds')}
+                </dt>
               </div>
               <div>
                 <dd className="text-[16px] font-medium text-foreground">{facility.bedsOccupied}</dd>
-                <dt className="text-[13px] text-muted-foreground">In use</dt>
+                <dt className="text-[13px] text-muted-foreground">{t('admin.inUse', 'In use')}</dt>
               </div>
               <div>
                 <dd className="text-[16px] font-medium text-foreground">
                   {facility.beds - facility.bedsOccupied}
                 </dd>
-                <dt className="text-[13px] text-muted-foreground">Free</dt>
+                <dt className="text-[13px] text-muted-foreground">{t('admin.free', 'Free')}</dt>
               </div>
             </dl>
           </div>
@@ -206,7 +225,7 @@ export function AdminDashboard() {
       {hasWeeklyVisits && (
         <section className="bg-card rounded-lg border border-border p-5">
           <h2 className="text-[15px] font-semibold text-foreground mb-4">
-            Patients per day this week
+            {t('admin.weekly', 'Patients per day this week')}
           </h2>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={stats.weeklyTrend}>
@@ -222,7 +241,9 @@ export function AdminDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {stats.topDiagnoses.length > 0 && (
           <section className="bg-card rounded-lg border border-border p-5">
-            <h2 className="text-[15px] font-semibold text-foreground mb-4">Top diagnoses</h2>
+            <h2 className="text-[15px] font-semibold text-foreground mb-4">
+              {t('admin.topDiagnoses', 'Top diagnoses')}
+            </h2>
             {
               <ol className="space-y-3">
                 {stats.topDiagnoses.slice(0, 6).map(d => (
@@ -252,7 +273,9 @@ export function AdminDashboard() {
 
         <section className="bg-card rounded-lg border border-border p-5">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-[15px] font-semibold text-foreground">Low stock</h2>
+            <h2 className="text-[15px] font-semibold text-foreground">
+              {t('admin.lowStock', 'Low stock')}
+            </h2>
             <Link
               to="/inventory"
               className="af-focus text-primary text-[13px] inline-flex items-center gap-1 hover:underline"
@@ -262,7 +285,7 @@ export function AdminDashboard() {
           </div>
           {lowStock.length === 0 ? (
             <p className="text-[14px] text-muted-foreground">
-              All items are above their reorder level.
+              {t('admin.allStocked', 'All items are above their reorder level.')}
             </p>
           ) : (
             <ul className="divide-y divide-border">
@@ -276,7 +299,7 @@ export function AdminDashboard() {
                       </p>
                     )}
                   </div>
-                  <p className="text-[14px] text-right shrink-0">
+                  <p className="text-[14px] text-end shrink-0">
                     <span className="font-semibold text-destructive">{item.quantity}</span>
                     <span className="text-muted-foreground">
                       {' '}

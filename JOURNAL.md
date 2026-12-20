@@ -266,3 +266,11 @@ Aligned the root flat-config packages at ESLint 9, added separate root and serve
 ## 2026-10-28 - Audit gate and unused UI wrappers `#fix` `#decision`
 
 The new high-severity audit steps failed on transitive advisories (fast-uri, zod, serialize-javascript, brace-expansion, body-parser), and they hid the frontend typecheck step, which had never run in CI. Refreshed both lockfiles in range and removed the calendar, chart, and resizable shadcn wrappers with their react-day-picker and react-resizable-panels dependencies, since nothing imported them and they targeted old major APIs. recharts stays because two pages import it directly. Re-add them with the shadcn CLI if a feature needs them. Vite config now imports defineConfig from vitest/config.
+
+## 2026-12-20: Health passport steps 5 and 6
+
+- Demo dates: the server shifts seeded demo dates forward on each boot (`refreshDemoDates`), and the frontend mock data uses `rel()` so sample visits stay recent. The flu dose was moved so it stays overdue.
+- Translation: the booklet, doctor register and admin summary now read from the locale files (`booklet.*`, `doctor.*`, `admin.*`) with English defaults kept in the source, so the PRD string tests still match.
+- The French, Arabic, Swahili and Hausa strings were machine-drafted by the assistant and need native-speaker review before any real clinic use. Hausa is the least certain.
+- RTL: these surfaces use logical classes (`text-start`, `border-s`, `ps-*`) and arrows flip under `rtl:`. Checked in Arabic on a phone-width view.
+- Still English: clinical data itself (diagnoses, reasons, drug names) and pages outside this redesign.

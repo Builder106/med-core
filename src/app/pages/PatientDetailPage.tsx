@@ -379,7 +379,7 @@ export function PatientDetailPage() {
                   >
                     {rx.status}
                   </span>
-                  <span className="text-[12px] text-muted-foreground ml-2">
+                  <span className="text-[12px] text-muted-foreground ms-2">
                     {rx.date}, {rx.doctorName}
                   </span>
                 </div>

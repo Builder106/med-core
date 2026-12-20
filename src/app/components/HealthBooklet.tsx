@@ -1,6 +1,7 @@
 import { AlertTriangle, Check } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FacilityStamp } from './FacilityStamp';
 
 // The patient record drawn as the paper booklet patients carry between clinics:
@@ -46,10 +47,11 @@ export function BookletCover({
   };
   actions?: ReactNode;
 }) {
+  const { t } = useTranslation();
   const child = bookletKind(patient.dob) === 'child';
   return (
     <section
-      aria-label="Health record cover"
+      aria-label={t('booklet.coverLabel', 'Health record cover')}
       className="bg-card rounded-xl border border-border overflow-hidden flex flex-col md:flex-row"
     >
       <div
@@ -58,14 +60,22 @@ export function BookletCover({
         <div>
           <p className="text-[13px] opacity-90">MedCore</p>
           <p className="text-[20px] font-semibold leading-tight">
-            {child ? 'Road to Health' : 'Health record'}
+            {child
+              ? t('booklet.roadToHealth', 'Road to Health')
+              : t('booklet.healthRecord', 'Health record')}
           </p>
           <p className="text-[13px] opacity-90 mt-1">
-            {child ? 'Child, birth to five years' : 'Adult'}
+            {child
+              ? t('booklet.childRange', 'Child, birth to five years')
+              : t('booklet.adult', 'Adult')}
           </p>
         </div>
         <div className="bg-card p-2 rounded-md self-start">
-          <QRCodeSVG value={patient.id} size={76} aria-label={`Health ID code for ${patient.id}`} />
+          <QRCodeSVG
+            value={patient.id}
+            size={76}
+            aria-label={t('booklet.qrLabel', 'Health ID code for {{id}}', { id: patient.id })}
+          />
         </div>
       </div>
 
@@ -74,19 +84,31 @@ export function BookletCover({
           {patient.firstName} {patient.lastName}
         </h1>
         <dl className="grid grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3">
-          <CoverField label="Date of birth">{patient.dob}</CoverField>
+          <CoverField label={t('booklet.dob', 'Date of birth')}>{patient.dob}</CoverField>
           {patient.gender && (
-            <CoverField label="Sex">{patient.gender === 'M' ? 'Male' : 'Female'}</CoverField>
+            <CoverField label={t('booklet.sex', 'Sex')}>
+              {patient.gender === 'M' ? t('booklet.male', 'Male') : t('booklet.female', 'Female')}
+            </CoverField>
           )}
-          <CoverField label="Patient ID">{patient.id}</CoverField>
-          <CoverField label="National ID">{patient.nationalId}</CoverField>
-          <CoverField label="Blood group">{patient.bloodType ?? 'Not recorded'}</CoverField>
-          <CoverField label="Insurance">{patient.insuranceScheme ?? 'None recorded'}</CoverField>
+          <CoverField label={t('booklet.patientId', 'Patient ID')}>{patient.id}</CoverField>
+          <CoverField label={t('booklet.nationalId', 'National ID')}>
+            {patient.nationalId}
+          </CoverField>
+          <CoverField label={t('booklet.bloodGroup', 'Blood group')}>
+            {patient.bloodType ?? t('booklet.notRecorded', 'Not recorded')}
+          </CoverField>
+          <CoverField label={t('booklet.insurance', 'Insurance')}>
+            {patient.insuranceScheme ?? t('booklet.noneRecorded', 'None recorded')}
+          </CoverField>
         </dl>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[13px] text-muted-foreground">Allergies:</span>
+          <span className="text-[13px] text-muted-foreground">
+            {t('booklet.allergies', 'Allergies:')}
+          </span>
           {patient.allergies.length === 0 && (
-            <span className="text-[13px] text-foreground">None known</span>
+            <span className="text-[13px] text-foreground">
+              {t('booklet.noneKnown', 'None known')}
+            </span>
           )}
           {patient.allergies.map(a => (
             <span
@@ -127,26 +149,29 @@ export function VisitEntry({
     vitals?: Record<string, string>;
   };
 }) {
+  const { t } = useTranslation();
   const kind = visit.type.replace(/[_-]/g, ' ');
   return (
     <article className="bg-card rounded-xl border border-border p-4 flex flex-col sm:flex-row gap-4">
       <div className="ruled flex-1 min-w-0 leading-7">
-        <Line label="Date">
+        <Line label={t('booklet.date', 'Date')}>
           {visit.date}, {kind}
         </Line>
-        {visit.complaint && <Line label="Complaint">{visit.complaint}</Line>}
-        <Line label="Diagnosis">
+        {visit.complaint && (
+          <Line label={t('booklet.complaint', 'Complaint')}>{visit.complaint}</Line>
+        )}
+        <Line label={t('booklet.diagnosis', 'Diagnosis')}>
           <strong className="font-semibold">{visit.diagnosis}</strong>
         </Line>
-        {visit.notes && <Line label="Notes">{visit.notes}</Line>}
+        {visit.notes && <Line label={t('booklet.notes', 'Notes')}>{visit.notes}</Line>}
         {visit.vitals && (
-          <Line label="Vitals">
+          <Line label={t('booklet.vitals', 'Vitals')}>
             {Object.entries(visit.vitals)
               .map(([k, v]) => `${k.toUpperCase()} ${v}`)
               .join(', ')}
           </Line>
         )}
-        <Line label="Seen by">{visit.doctorName}</Line>
+        <Line label={t('booklet.seenBy', 'Seen by')}>{visit.doctorName}</Line>
       </div>
       <div className="self-end sm:self-start">
         <FacilityStamp facility={visit.facilityName} date={visit.date} />
@@ -162,6 +187,7 @@ export function VaccinationGrid({
   vaccinations: { id: string; vaccine: string; dose: string; date: string; nextDue?: string }[];
   today?: Date;
 }) {
+  const { t } = useTranslation();
   const byVaccine = new Map<string, typeof vaccinations>();
   for (const v of vaccinations) {
     byVaccine.set(v.vaccine, [...(byVaccine.get(v.vaccine) ?? []), v]);
@@ -174,25 +200,31 @@ export function VaccinationGrid({
   const columns = Math.max(0, ...rows.map(r => r.doses.length));
 
   if (rows.length === 0) {
-    return <p className="text-[13px] text-muted-foreground">No vaccinations recorded.</p>;
+    return (
+      <p className="text-[13px] text-muted-foreground">
+        {t('booklet.noVaccinations', 'No vaccinations recorded.')}
+      </p>
+    );
   }
 
   return (
     <div className="bg-card rounded-xl border border-border overflow-x-auto">
       <table className="w-full text-[14px] border-collapse">
-        <caption className="sr-only">Vaccinations given and next doses due</caption>
+        <caption className="sr-only">
+          {t('booklet.vaxCaption', 'Vaccinations given and next doses due')}
+        </caption>
         <thead>
-          <tr className="border-b border-border text-left text-[13px] text-muted-foreground">
+          <tr className="border-b border-border text-start text-[13px] text-muted-foreground">
             <th scope="col" className="font-normal p-3">
-              Vaccine
+              {t('booklet.vaccine', 'Vaccine')}
             </th>
             {Array.from({ length: columns }, (_, i) => (
-              <th key={i} scope="col" className="font-normal p-3 border-l border-rule">
-                Dose {i + 1}
+              <th key={i} scope="col" className="font-normal p-3 border-s border-rule">
+                {t('booklet.dose', 'Dose {{n}}', { n: i + 1 })}
               </th>
             ))}
-            <th scope="col" className="font-normal p-3 border-l border-rule">
-              Next due
+            <th scope="col" className="font-normal p-3 border-s border-rule">
+              {t('booklet.nextDue', 'Next due')}
             </th>
           </tr>
         </thead>
@@ -201,31 +233,33 @@ export function VaccinationGrid({
             const overdue = row.nextDue !== undefined && new Date(row.nextDue) < today;
             return (
               <tr key={row.vaccine} className="border-b border-rule last:border-b-0">
-                <th scope="row" className="text-left font-medium p-3 whitespace-nowrap">
+                <th scope="row" className="text-start font-medium p-3 whitespace-nowrap">
                   {row.vaccine}
                 </th>
                 {Array.from({ length: columns }, (_, i) => {
                   const dose = row.doses[i];
                   return (
-                    <td key={i} className="p-3 border-l border-rule whitespace-nowrap">
+                    <td key={i} className="p-3 border-s border-rule whitespace-nowrap">
                       {dose ? (
                         <span className="inline-flex items-center gap-1.5 text-ink">
                           <Check className="w-4 h-4" aria-hidden />
                           {dose.date}
                         </span>
                       ) : (
-                        <span className="sr-only">Not given</span>
+                        <span className="sr-only">{t('booklet.notGiven', 'Not given')}</span>
                       )}
                     </td>
                   );
                 })}
-                <td className="p-3 border-l border-rule whitespace-nowrap">
+                <td className="p-3 border-s border-rule whitespace-nowrap">
                   {row.nextDue === undefined ? (
-                    <span className="text-muted-foreground">None scheduled</span>
+                    <span className="text-muted-foreground">
+                      {t('booklet.noneScheduled', 'None scheduled')}
+                    </span>
                   ) : overdue ? (
                     <span className="inline-flex items-center gap-1.5 text-red-800 font-medium">
                       <AlertTriangle className="w-4 h-4" aria-hidden />
-                      Overdue since {row.nextDue}
+                      {t('booklet.overdueSince', 'Overdue since {{date}}', { date: row.nextDue })}
                     </span>
                   ) : (
                     row.nextDue

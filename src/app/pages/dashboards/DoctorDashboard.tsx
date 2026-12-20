@@ -1,5 +1,6 @@
 import { ArrowRight, Bot, Search, TriangleAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import {
   appointments as mockAppointments,
@@ -61,6 +62,7 @@ function refToDisplay(r: Referral): DisplayRef {
 }
 
 export function DoctorDashboard() {
+  const { t } = useTranslation();
   const [searchQuery, setSearchQuery] = useState('');
   const [patients, setPatients] = useState<Patient[]>([]);
   const [appts, setAppts] = useState<DisplayAppt[]>([]);
@@ -174,10 +176,18 @@ export function DoctorDashboard() {
   ].filter(item => item.count > 0);
 
   const stats = [
-    { label: 'Waiting', value: appts.length, alert: false },
-    { label: 'Critical labs', value: criticalLabCount, alert: criticalLabCount > 0 },
-    { label: 'Pending referrals', value: pendingRefs.length, alert: false },
-    { label: 'Overdue vaccinations', value: overdueVaxCount, alert: false },
+    { label: t('doctor.waiting', 'Waiting'), value: appts.length, alert: false },
+    {
+      label: t('doctor.criticalLabs', 'Critical labs'),
+      value: criticalLabCount,
+      alert: criticalLabCount > 0,
+    },
+    {
+      label: t('doctor.pendingReferrals', 'Pending referrals'),
+      value: pendingRefs.length,
+      alert: false,
+    },
+    { label: t('doctor.overdueVax', 'Overdue vaccinations'), value: overdueVaxCount, alert: false },
   ];
 
   const today = new Date().toLocaleDateString(undefined, {
@@ -200,7 +210,9 @@ export function DoctorDashboard() {
     <div className="space-y-5 max-w-7xl">
       <header className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h1 className="text-[22px] font-semibold text-foreground">Outpatient register</h1>
+          <h1 className="text-[22px] font-semibold text-foreground">
+            {t('doctor.register', 'Outpatient register')}
+          </h1>
           <p className="text-[14px] text-muted-foreground">{today}</p>
         </div>
         <dl className="bg-card rounded-lg border border-border grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-rule">
@@ -222,14 +234,16 @@ export function DoctorDashboard() {
           <section className="bg-card rounded-lg border border-border p-4">
             <div className="flex items-center justify-between gap-3 mb-3">
               <h2 className="text-[15px] font-semibold text-foreground">
-                <label htmlFor="doctor-patient-search">Find a patient</label>
+                <label htmlFor="doctor-patient-search">
+                  {t('doctor.findPatient', 'Find a patient')}
+                </label>
               </h2>
               <Link
                 to="/ai-assistant"
                 className="af-press af-focus inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-border text-[13px] text-foreground hover:bg-muted"
               >
                 <Bot className="w-4 h-4" aria-hidden />
-                AI assistant
+                {t('doctor.aiAssistant', 'AI assistant')}
               </Link>
             </div>
             <div className="relative">
@@ -238,7 +252,10 @@ export function DoctorDashboard() {
                 <input
                   id="doctor-patient-search"
                   type="search"
-                  placeholder="Name, phone, national ID or patient ID"
+                  placeholder={t(
+                    'doctor.searchPlaceholder',
+                    'Name, phone, national ID or patient ID'
+                  )}
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   className="flex-1 bg-transparent outline-none text-[14px]"
@@ -249,12 +266,12 @@ export function DoctorDashboard() {
                     onClick={() => setSearchQuery('')}
                     className="af-focus text-[13px] text-muted-foreground hover:text-foreground"
                   >
-                    Clear
+                    {t('doctor.clear', 'Clear')}
                   </button>
                 )}
               </div>
               {searchResults.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-md shadow-lg z-20 overflow-hidden">
+                <div className="absolute top-full inset-x-0 mt-1 bg-card border border-border rounded-md shadow-lg z-20 overflow-hidden">
                   {searchResults.map(p => (
                     <Link
                       key={p.id}
@@ -283,30 +300,35 @@ export function DoctorDashboard() {
 
           <section className="bg-card rounded-lg border border-border">
             <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-              <h2 className="text-[15px] font-semibold text-foreground">Appointment queue</h2>
+              <h2 className="text-[15px] font-semibold text-foreground">
+                {t('doctor.queue', 'Appointment queue')}
+              </h2>
               <Link
                 to="/appointments"
                 className="af-focus text-primary text-[13px] inline-flex items-center gap-1 hover:underline"
               >
-                Full schedule <ArrowRight className="w-3.5 h-3.5" aria-hidden />
+                {t('doctor.fullSchedule', 'Full schedule')}{' '}
+                <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" aria-hidden />
               </Link>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-[14px] border-collapse">
-                <caption className="sr-only">Patients waiting today, in order</caption>
+                <caption className="sr-only">
+                  {t('doctor.queueCaption', 'Patients waiting today, in order')}
+                </caption>
                 <thead>
-                  <tr className="text-left text-[13px] text-muted-foreground border-b border-border">
+                  <tr className="text-start text-[13px] text-muted-foreground border-b border-border">
                     <th scope="col" className="font-normal px-4 py-2 w-12">
-                      No.
+                      {t('doctor.number', 'No.')}
                     </th>
                     <th scope="col" className="font-normal px-2 py-2 w-24">
-                      Time
+                      {t('doctor.time', 'Time')}
                     </th>
                     <th scope="col" className="font-normal px-2 py-2">
-                      Patient and reason
+                      {t('doctor.patientReason', 'Patient and reason')}
                     </th>
-                    <th scope="col" className="font-normal px-4 py-2 text-right">
-                      Status
+                    <th scope="col" className="font-normal px-4 py-2 text-end">
+                      {t('doctor.status', 'Status')}
                     </th>
                   </tr>
                 </thead>
@@ -329,14 +351,16 @@ export function DoctorDashboard() {
                           </Link>
                           <p className="text-[13px] text-muted-foreground">{apt.type}</p>
                         </td>
-                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <td className="px-4 py-3 text-end whitespace-nowrap">
                           {isNext ? (
                             <span className="inline-block -rotate-3 rounded border-2 border-ink px-1.5 text-[12px] font-semibold text-ink">
-                              Next
+                              {t('doctor.next', 'Next')}
                             </span>
                           ) : (
                             <span className="text-[13px] text-muted-foreground">
-                              {apt.estimatedWait > 0 ? `About ${apt.estimatedWait} min` : 'Waiting'}
+                              {apt.estimatedWait > 0
+                                ? t('doctor.aboutMin', 'About {{n}} min', { n: apt.estimatedWait })
+                                : t('doctor.waiting', 'Waiting')}
                             </span>
                           )}
                         </td>
@@ -346,7 +370,7 @@ export function DoctorDashboard() {
                   {appts.length === 0 && (
                     <tr>
                       <td colSpan={4} className="px-4 py-4 text-[13px] text-muted-foreground">
-                        No one is waiting.
+                        {t('doctor.noneWaiting', 'No one is waiting.')}
                       </td>
                     </tr>
                   )}
@@ -357,9 +381,11 @@ export function DoctorDashboard() {
 
           <section className="bg-card rounded-lg border border-border">
             <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-              <h2 className="text-[15px] font-semibold text-foreground">Unified timeline</h2>
+              <h2 className="text-[15px] font-semibold text-foreground">
+                {t('doctor.timeline', 'Unified timeline')}
+              </h2>
               <Link to="/records" className="af-focus text-primary text-[13px] hover:underline">
-                Open full timeline
+                {t('doctor.openTimeline', 'Open full timeline')}
               </Link>
             </div>
             <ul>
@@ -370,7 +396,9 @@ export function DoctorDashboard() {
                 >
                   <div className="flex-1 min-w-0">
                     <p className="text-[14px] text-foreground">
-                      {item.diagnosis ?? item.chiefComplaint ?? 'Not recorded'}
+                      {item.diagnosis ??
+                        item.chiefComplaint ??
+                        t('booklet.notRecorded', 'Not recorded')}
                     </p>
                     <p className="text-[12px] text-muted-foreground mt-0.5">
                       <Link to={`/patients/${item.patientId}`} className="af-focus hover:underline">
@@ -381,12 +409,14 @@ export function DoctorDashboard() {
                     </p>
                   </div>
                   <span className="shrink-0 -rotate-6 rounded-full border-2 border-ink px-2 text-[12px] font-semibold text-ink">
-                    Seen
+                    {t('doctor.seen', 'Seen')}
                   </span>
                 </li>
               ))}
               {timeline.length === 0 && (
-                <li className="px-4 py-4 text-[13px] text-muted-foreground">No recent visits.</li>
+                <li className="px-4 py-4 text-[13px] text-muted-foreground">
+                  {t('doctor.noRecent', 'No recent visits.')}
+                </li>
               )}
             </ul>
           </section>
@@ -407,7 +437,7 @@ export function DoctorDashboard() {
                       <span className="flex-1">
                         <span className="font-semibold">{item.count}</span> {item.label}
                       </span>
-                      <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden />
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0 rtl:-scale-x-100" aria-hidden />
                     </Link>
                   </li>
                 ))}
@@ -420,7 +450,9 @@ export function DoctorDashboard() {
           </section>
 
           <section className="bg-card rounded-lg border border-border p-4">
-            <h2 className="text-[15px] font-semibold text-foreground">Referral tracker</h2>
+            <h2 className="text-[15px] font-semibold text-foreground">
+              {t('doctor.referrals', 'Referral tracker')}
+            </h2>
             <ul className="mt-3 space-y-2">
               {pendingRefs.slice(0, 4).map(ref => {
                 const p = patients.find(pt => pt.id === ref.patientId);
@@ -443,19 +475,21 @@ export function DoctorDashboard() {
               })}
               {pendingRefs.length === 0 && (
                 <li className="text-[13px] text-muted-foreground">
-                  No referrals awaiting acceptance.
+                  {t('doctor.noReferrals', 'No referrals awaiting acceptance.')}
                 </li>
               )}
             </ul>
           </section>
 
           <section className="bg-card rounded-lg border border-border p-4">
-            <h2 className="text-[15px] font-semibold text-foreground">Before you prescribe</h2>
-            <ul className="mt-2 space-y-1.5 text-[13px] text-foreground list-disc pl-5 marker:text-muted-foreground">
-              <li>Check allergies on the patient record.</li>
-              <li>Review the latest critical lab results.</li>
-              <li>Check overdue screenings and vaccinations.</li>
-              <li>Confirm the urgency of any open referral.</li>
+            <h2 className="text-[15px] font-semibold text-foreground">
+              {t('doctor.beforePrescribe', 'Before you prescribe')}
+            </h2>
+            <ul className="mt-2 space-y-1.5 text-[13px] text-foreground list-disc ps-5 marker:text-muted-foreground">
+              <li>{t('doctor.checkAllergies', 'Check allergies on the patient record.')}</li>
+              <li>{t('doctor.reviewLabs', 'Review the latest critical lab results.')}</li>
+              <li>{t('doctor.checkOverdue', 'Check overdue screenings and vaccinations.')}</li>
+              <li>{t('doctor.confirmUrgency', 'Confirm the urgency of any open referral.')}</li>
             </ul>
           </section>
         </div>
