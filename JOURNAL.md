@@ -1,5 +1,13 @@
 # JOURNAL — MedCore
 
+## 2026-12-20: Design direction is the patient-held health passport #decision #frontend
+
+The redesign follows the paper booklets patients already carry, Malawi's health passport and Kenya's Mother and Child Health booklet, and not textile patterns or maps. The full plan is in [docs/DESIGN-DIRECTION.md](docs/DESIGN-DIRECTION.md).
+
+- First piece: `--ink`, `--rule` and `--chart-band` tokens, and a round `FacilityStamp` on each visit in the patient record.
+- Ruled lines were tried on the visit entries and removed. The entries mix font sizes, so the lines crossed through the text. Ruling waits for the booklet layout, which will set line height.
+- `vercel.json` now sends every non-API path to `index.html`. Before this, refreshing any page or opening a shared link returned a 404.
+
 ## 2026-11-07: Strip the generated UI layer back to working parts #decision #frontend
 
 A review found the frontend was a Figma Make scaffold under a cream-and-serif theme, and several parts of it misled the user. The doctor dashboard's "AI Flags" tile always showed 3 because it counted a fixed array of sentences. The doctor's name and hospital were hard-coded. The AI assistant replayed canned text about one patient, whatever patient was selected. The admin "interoperability" card printed made-up healthy statuses, the "ministry readiness" figure was 98 or 86, and nine buttons, Sign Out in the sidebar among them, had no handler.
