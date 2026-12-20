@@ -78,64 +78,83 @@ export function AdminDashboard() {
   }, []);
 
   const tiles = [
-    { label: 'Patients today', value: stats.patientsToday, alert: false },
-    { label: 'Appointments today', value: stats.appointmentsToday, alert: false },
-    { label: 'Emergencies today', value: stats.emergencies, alert: stats.emergencies > 0 },
-    { label: 'Admissions today', value: stats.admissions, alert: false },
-    { label: 'Discharges today', value: stats.discharges, alert: false },
+    { label: 'Outpatients seen', value: stats.patientsToday, alert: false },
+    { label: 'Appointments', value: stats.appointmentsToday, alert: false },
+    { label: 'Emergencies', value: stats.emergencies, alert: stats.emergencies > 0 },
+    { label: 'Admissions', value: stats.admissions, alert: false },
+    { label: 'Discharges', value: stats.discharges, alert: false },
   ];
   const maxDiagnosis = stats.topDiagnoses[0]?.count ?? 1;
   const hasWeeklyVisits = stats.weeklyTrend.some(day => day.patients > 0);
+  const quietDay = tiles.every(tile => tile.value === 0);
+  const today = new Date().toLocaleDateString(undefined, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
 
   return (
     <div className="space-y-5 max-w-7xl">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-[20px] font-semibold text-foreground">{facility.name}</h2>
-          <p className="text-[14px] text-muted-foreground">
-            {facility.location}, {facility.level}
-          </p>
-        </div>
-        <Link
-          to="/reports"
-          className="af-press af-focus inline-flex items-center gap-2 px-3 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary-strong text-[14px]"
-        >
-          Ministry reports <ArrowRight className="w-4 h-4" aria-hidden />
-        </Link>
-      </div>
-
-      <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        {tiles.map(tile => (
-          <div key={tile.label} className="bg-card rounded-lg border border-border px-4 py-3">
-            <dt className="text-[13px] text-muted-foreground">{tile.label}</dt>
-            <dd
-              className={`text-[24px] font-semibold leading-tight ${tile.alert ? 'text-destructive' : 'text-foreground'}`}
-            >
-              {tile.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
-
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <section className="lg:col-span-2 bg-card rounded-lg border border-border p-5">
-          <h2 className="text-[15px] font-semibold text-foreground mb-4">
-            Patients per day this week
-          </h2>
-          {hasWeeklyVisits ? (
-            <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={stats.weeklyTrend}>
-                <XAxis dataKey="day" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} allowDecimals={false} />
-                <Tooltip trigger="click" wrapperStyle={{ pointerEvents: 'auto' }} />
-                <Bar dataKey="patients" fill={CHART.bar} radius={[3, 3, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          ) : (
-            <p className="text-[14px] text-muted-foreground">No visits recorded this week.</p>
+        <section
+          aria-labelledby="daily-summary"
+          className="lg:col-span-2 bg-card rounded-lg border border-border"
+        >
+          <header className="flex flex-wrap items-start justify-between gap-3 px-5 py-4 border-b border-border">
+            <div>
+              <h1 id="daily-summary" className="text-[20px] font-semibold text-foreground">
+                Daily facility summary
+              </h1>
+              <p className="text-[14px] text-muted-foreground">
+                {facility.name}, {facility.location}, {facility.level}
+              </p>
+              <p className="text-[14px] text-muted-foreground">{today}</p>
+            </div>
+            <Link
+              to="/reports"
+              className="af-press af-focus inline-flex items-center gap-2 px-3 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary-strong text-[14px]"
+            >
+              Ministry reports <ArrowRight className="w-4 h-4" aria-hidden />
+            </Link>
+          </header>
+          <table className="w-full text-[14px] border-collapse">
+            <caption className="sr-only">Counts recorded at this facility today</caption>
+            <thead>
+              <tr className="text-left text-[13px] text-muted-foreground border-b border-border">
+                <th scope="col" className="font-normal px-5 py-2 w-12">
+                  No.
+                </th>
+                <th scope="col" className="font-normal px-2 py-2">
+                  Item
+                </th>
+                <th scope="col" className="font-normal px-5 py-2 text-right">
+                  Today
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {tiles.map((tile, i) => (
+                <tr key={tile.label} className="border-b border-rule last:border-b-0">
+                  <td className="px-5 py-2.5 tabular-nums text-muted-foreground">{i + 1}</td>
+                  <th scope="row" className="px-2 py-2.5 text-left font-normal text-foreground">
+                    {tile.label}
+                  </th>
+                  <td
+                    className={`px-5 py-2.5 text-right tabular-nums text-[18px] font-semibold ${tile.alert ? 'text-destructive' : 'text-foreground'}`}
+                  >
+                    {tile.value}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {quietDay && (
+            <p className="px-5 py-3 border-t border-border text-[13px] text-muted-foreground">
+              Nothing has been entered today yet. These lines fill in as staff record visits.
+            </p>
           )}
         </section>
-
         <section className="bg-card rounded-lg border border-border p-5">
           <h2 className="text-[15px] font-semibold text-foreground mb-4">Bed occupancy</h2>
           <div className="flex flex-col items-center">
@@ -184,36 +203,52 @@ export function AdminDashboard() {
         </section>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      {hasWeeklyVisits && (
         <section className="bg-card rounded-lg border border-border p-5">
-          <h2 className="text-[15px] font-semibold text-foreground mb-4">Top diagnoses</h2>
-          {stats.topDiagnoses.length === 0 ? (
-            <p className="text-[14px] text-muted-foreground">No diagnoses recorded today.</p>
-          ) : (
-            <ol className="space-y-3">
-              {stats.topDiagnoses.slice(0, 6).map(d => (
-                <li key={d.name}>
-                  <div className="flex items-center justify-between mb-1 text-[13px]">
-                    <span className="text-foreground">{d.name}</span>
-                    <span className="text-muted-foreground tabular-nums">{d.count}</span>
-                  </div>
-                  <div
-                    className="h-1.5 rounded-full overflow-hidden"
-                    style={{ backgroundColor: CHART.track }}
-                  >
-                    <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${(d.count / maxDiagnosis) * 100}%`,
-                        backgroundColor: CHART.bar,
-                      }}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
+          <h2 className="text-[15px] font-semibold text-foreground mb-4">
+            Patients per day this week
+          </h2>
+          <ResponsiveContainer width="100%" height={220}>
+            <BarChart data={stats.weeklyTrend}>
+              <XAxis dataKey="day" tick={{ fontSize: 12 }} />
+              <YAxis tick={{ fontSize: 12 }} allowDecimals={false} />
+              <Tooltip trigger="click" wrapperStyle={{ pointerEvents: 'auto' }} />
+              <Bar dataKey="patients" fill={CHART.bar} radius={[3, 3, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
         </section>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {stats.topDiagnoses.length > 0 && (
+          <section className="bg-card rounded-lg border border-border p-5">
+            <h2 className="text-[15px] font-semibold text-foreground mb-4">Top diagnoses</h2>
+            {
+              <ol className="space-y-3">
+                {stats.topDiagnoses.slice(0, 6).map(d => (
+                  <li key={d.name}>
+                    <div className="flex items-center justify-between mb-1 text-[13px]">
+                      <span className="text-foreground">{d.name}</span>
+                      <span className="text-muted-foreground tabular-nums">{d.count}</span>
+                    </div>
+                    <div
+                      className="h-1.5 rounded-full overflow-hidden"
+                      style={{ backgroundColor: CHART.track }}
+                    >
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${(d.count / maxDiagnosis) * 100}%`,
+                          backgroundColor: CHART.bar,
+                        }}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            }
+          </section>
+        )}
 
         <section className="bg-card rounded-lg border border-border p-5">
           <div className="flex items-center justify-between mb-4">
