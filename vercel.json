@@ -12,6 +12,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://api.yinkavaughan.me/api/:path*"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
     }
   ]
 }
