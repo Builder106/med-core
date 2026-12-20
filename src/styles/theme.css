@@ -179,17 +179,6 @@
   }
 }
 
-.ruled {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent calc(1.75rem - 1px),
-    var(--rule) calc(1.75rem - 1px),
-    var(--rule) 1.75rem
-  );
-  background-position: 0 0.5rem;
-}
-
 .on-dark {
   --ring: var(--sidebar-ring);
 }

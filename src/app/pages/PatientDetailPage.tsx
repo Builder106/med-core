@@ -389,7 +389,7 @@ export function PatientDetailPage() {
               <div key={enc.id} className="relative">
                 <div className="absolute -left-[14px] top-4 w-3 h-3 rounded-full border-2 border-card bg-primary" />
                 <div className="bg-card rounded-xl border border-border p-4 ml-2 flex gap-4">
-                  <div className="ruled flex-1 min-w-0">
+                  <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <span
