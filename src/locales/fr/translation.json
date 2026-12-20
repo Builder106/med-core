@@ -193,7 +193,7 @@
     "allergies": "Allergies :",
     "noneKnown": "Aucune connue",
     "date": "Date",
-    "complaint": "Motif",
+    "complaint": "Motif de consultation",
     "diagnosis": "Diagnostic",
     "notes": "Notes",
     "vitals": "Constantes",
@@ -230,8 +230,8 @@
     "referrals": "Suivi des transferts",
     "noReferrals": "Aucun transfert en attente d’acceptation.",
     "beforePrescribe": "Avant de prescrire",
-    "checkAllergies": "Vérifiez les allergies dans le dossier.",
-    "reviewLabs": "Revoyez les derniers résultats critiques.",
+    "checkAllergies": "Vérifiez les allergies dans le dossier du patient.",
+    "reviewLabs": "Revoyez les derniers résultats d’analyses critiques.",
     "checkOverdue": "Vérifiez les dépistages et vaccins en retard.",
     "confirmUrgency": "Confirmez l’urgence de tout transfert ouvert.",
     "aiAssistant": "Assistant IA",
@@ -256,7 +256,7 @@
     "inUse": "Occupés",
     "free": "Libres",
     "weekly": "Patients par jour cette semaine",
-    "topDiagnoses": "Diagnostics fréquents",
+    "topDiagnoses": "Principaux diagnostics",
     "lowStock": "Stock bas",
     "allStocked": "Tous les articles sont au-dessus du seuil de commande."
   }
