@@ -25,7 +25,7 @@
     "helmet": "^9.0.0",
     "jose": "^6.3.1",
     "multer": "^2.5.0",
-    "node-cron": "^4.6.0",
+    "node-cron": "^4.6.2",
     "tsx": "^4.23.16",
     "web-push": "^4.0.0",
     "zod": "^4.6.7"
@@ -47,7 +47,7 @@
     "prettier-plugin-organize-imports": "^4.3.0",
     "supertest": "^7.3.2",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "typescript-eslint": "^8.76.0",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^4.1.11"
   }
 }
